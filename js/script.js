@@ -105,8 +105,7 @@ const specialNicknames = {
 function findSpecialNickname(answers) {
     const fullText = answers.join(' ').toLowerCase();
     for (const nickname in specialNicknames) {
-        const regex = new RegExp(`\\b${nickname.toLowerCase()}\\b`, 'i');
-        if (regex.test(fullText)) {
+        if (fullText.includes(nickname.toLowerCase())) {   // ← .toLowerCase() для ключа
             return { nickname, ...specialNicknames[nickname] };
         }
     }
@@ -117,27 +116,29 @@ function findSpecialNickname(answers) {
 function generateSmartWish(answers) {
     const special = findSpecialNickname(answers);
     if (special) {
-        return special.greeting;   //уникальное поздравление перехватывает вывод
+        return special.greeting;
     }
-    const fullText = answers.join(' ').toLowerCase(); //Склеиваем все ответы и делаем их строчными буквами
 
+    const fullText = answers.join(' ').toLowerCase();
     let matchedWishes = [];
-    //Ищем ключевые слова в ответах пользователя
+
     wishesDictionary.forEach(category => {
-        //Проверяем, есть ли в тексте хотя бы одно слово из категории
         const hasKeyword = category.keywords.some(keyword => fullText.includes(keyword));
-        
         if (hasKeyword) {
-            //Если совпало, добавляем все пожелания из этой категории в общий котел
             matchedWishes.push(...category.wishes);
         }
     });
-    //Если мы нашли совпадения — выбираем случайное из найденных
+
     if (matchedWishes.length > 0) {
         return matchedWishes[Math.floor(Math.random() * matchedWishes.length)];
-    } 
-    //Если ничего не нашли — выдаем общее пожелание
-    return generalWishes[Math.floor(Math.random() * generalWishes.length)];
+    }
+
+    // Страховка: если generalWishes вдруг пуст — вернуть хоть что-то
+    if (generalWishes.length > 0) {
+        return generalWishes[Math.floor(Math.random() * generalWishes.length)];
+    }
+
+    return "Пусть Новый год принесёт вам счастье! ❄️";
 }
 //Еще работа диалога
 function handleSend() {
@@ -153,8 +154,8 @@ function handleSend() {
     if (currentStep >= dialogData.length) {
         //Генерируем умное пожелание
         const smartWish = generateSmartWish(userAnswers);
-        //Показываем результат
-        botTextElement.innerHTML = `Спасибо за ваши ответы! 🎉<br><br><strong>${smartWish}</strong>`;
+        botTextElement.innerHTML =
+            `Спасибо за ваши ответы! 🎉<br><br><strong>${smartWish || "…пожелание не сгенерировалось"}</strong>`;
         //Прячем ввод, показываем кнопку "Заново"
         inputArea.style.display = 'none';
         restartArea.style.display = 'block';
