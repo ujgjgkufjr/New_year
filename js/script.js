@@ -113,9 +113,18 @@ function findSpecialNickname(answers) {
 }
 
 //Анализ ответов и выдача пожеланий
+// Анализ ответов и выдача пожеланий
 function generateSmartWish(answers) {
+    console.log('=== DEBUG ===');
+    console.log('answers:', answers);
+    console.log('fullText:', answers.join(' ').toLowerCase());
+    console.log('specialNicknames keys:', Object.keys(specialNicknames));
+
     const special = findSpecialNickname(answers);
+    console.log('special:', special);
+
     if (special) {
+        console.log('→ Возвращаю greeting для:', special.nickname);
         return special.greeting;
     }
 
@@ -133,7 +142,6 @@ function generateSmartWish(answers) {
         return matchedWishes[Math.floor(Math.random() * matchedWishes.length)];
     }
 
-    // Страховка: если generalWishes вдруг пуст — вернуть хоть что-то
     if (generalWishes.length > 0) {
         return generalWishes[Math.floor(Math.random() * generalWishes.length)];
     }
