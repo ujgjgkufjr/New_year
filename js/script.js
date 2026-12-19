@@ -105,8 +105,8 @@ const specialNicknames = {
 function findSpecialNickname(answers) {
     const fullText = answers.join(' ').toLowerCase();
     for (const nickname in specialNicknames) {
-        // Ищем прозвище как отдельное слово или как часть строки
-        if (fullText.includes(nickname)) {
+        const regex = new RegExp(`\\b${nickname.toLowerCase()}\\b`, 'i');
+        if (regex.test(fullText)) {
             return { nickname, ...specialNicknames[nickname] };
         }
     }
